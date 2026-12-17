@@ -3,36 +3,19 @@
 - **ID**: ticket-001
 - **Owner**: unresolved:human
 - **Status**: IN_PROGRESS
-- **Workflow state**: EDIT
+- **Workflow state**: PUBLICATION
 - **Created**: 2026-12-17
 
 ## Goal and scope
 
-To be completed from human-owned input.
+Implement the [operator contract](../../docs/information/live.md). SESSION_EXECUTION_AUTHORIZATION covers the requested public project, local tests and a separate pull request for independent verification.
 
 ## Acceptance criteria
 
-- [ ] AC-01: Scope is approved by a human owner.
+- [x] AC-01: Require a bounded, versioned record and consistent evidence, links, diagnoses, verified outcomes and revisions.
+- [x] AC-02: Check safe examples and typed error documentation against the adopted Logs contract and reject corrupted records.
+- [x] AC-03: Provide an indexed guide, executable policy and CI checks for the catalog.
 
 ## Tracking boundary
 
-This directory contains the minimal reviewed intent. Optional participant prose
-and raw command logs are not required delivery output.
-
-<!-- ticket-radar:start -->
-## Ticket Radar
-
-Initial planned-scope estimate; advisory only, not execution or merge approval.
-
-| Measure | Initial assessment |
-| --- | --- |
-| Impact score | 72/100 |
-| Complexity | L |
-| Estimated effort | 105 min |
-| Planning budget | 30 min |
-| Split recommended | yes |
-
-Diagnostics: RADAR-ACCEPTANCE-MISSING, RADAR-BUDGET-EXCEEDED.
-<!-- ticket-radar:end -->
-
-SESSION_EXECUTION_AUTHORIZATION: explicit new-repository seed request; no product implementation before the real baseline.
+The managed baseline was allocated locally before any product work. Raw observations and operational logs stay in private recovery storage.

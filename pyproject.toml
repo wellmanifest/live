@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wellmanifest-live"
+version = "0.1.0"
+description = "Closed diagnostic records, runbooks and conformance checks for Wellmanifest Live"
+readme = "docs/information/live.md"
+requires-python = ">=3.11"
+dependencies = ["jsonschema>=4.21,<5", "wellman>=0.23.7,<0.25"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[project.urls]
+Repository = "https://github.com/wellmanifest/live"
+
+[tool.setuptools]
+packages = ["wellmanifest_live.operations", "wellmanifest_live.models", "wellmanifest_live.errors", "wellmanifest_live.docs"]
+package-dir = {"wellmanifest_live" = "."}
+include-package-data = false
+
+[tool.setuptools.package-data]
+"wellmanifest_live.models" = ["live.schema.json", "cases.json"]
+"wellmanifest_live.errors" = ["catalog.v1.json", "README.md", "runbooks/*.md"]
+"wellmanifest_live.docs" = ["README.md", "information/live.md"]
+
+[tool.pytest.ini_options]
+addopts = "-p wellmanifest_governance"
+testpaths = ["tests"]
+
+[tool.wellmanifest]
+standard = "0.20.176"
+revision = "fbb3607dee7f8048f9b960e6d38a3d64dfb49949"
+gate = "project/governance-check.sh"
+
+[tool.ruff]
+line-length = 100

@@ -27,8 +27,126 @@
   "forbiddenPaths": [
     "project/ticket-*/user-*.md"
   ],
-  "stacks": [],
+  "stacks": [
+    "python"
+  ],
   "dependsOn": [],
   "conflictsWith": [],
-  "integrationTicket": null
+  "integrationTicket": null,
+  "placement": {
+    "home": "wellmanifest",
+    "runtimeOwner": "semcod",
+    "shape": "domain_pack",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/docs",
+      "wellmanifest/logs",
+      "wellmanifest/uribus",
+      "wellmanifest/report",
+      "wellmanifest/policy-dsl",
+      "wellmanifest/planfile",
+      "wellmanifest/wellman"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "b87eddd3e5c4569039ef42d2e0ae3e75355e6a8b",
+    "targetBranch": "main",
+    "outcome": "Provide shared, verifiable anomaly data and closed feedback records for URI Bus, Planfile and diagnostic tool authors.",
+    "nonGoals": [
+      "No automatic repair, execution grants, public logs or arbitrary code from events.",
+      "No credentials, shared queue mutations, registry publication or self-approval."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 115,
+    "budgets": {
+      "maxAffectedComponents": 5,
+      "maxImplementationFiles": 15,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 3
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep portable schemas, safe examples and runbooks in the standard. Check record histories independently of live services.",
+      "components": [
+        {
+          "name": "contract",
+          "paths": [
+            "models/live.schema.json",
+            "models/cases.json"
+          ]
+        },
+        {
+          "name": "verification",
+          "paths": [
+            "operations/check.py",
+            "pyproject.toml",
+            "tests/test_live.py"
+          ]
+        },
+        {
+          "name": "runbooks",
+          "paths": [
+            "errors/**"
+          ]
+        },
+        {
+          "name": "delivery",
+          "paths": [
+            ".github/workflows/live.yml",
+            "goal.yaml"
+          ]
+        },
+        {
+          "name": "guide",
+          "paths": [
+            ".governance/docs.json",
+            "docs/README.md",
+            "docs/information/live.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Live anomaly and feedback record v1",
+        "Live error catalog",
+        "Conformance command"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert through independent review. Preserve existing ticket history and evidence in operator-controlled storage."
+    },
+    "runtimeDependencies": [
+      "jsonschema",
+      "wellman"
+    ],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_live.py"
+        ],
+        "evidence": "Require a bounded, versioned record and consistent evidence, links, diagnoses, verified outcomes and revisions."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q tests/test_live.py"
+        ],
+        "evidence": "Check safe examples and typed error documentation against the adopted Logs contract and reject corrupted records."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q tests/test_live.py",
+          "./project/governance-check.sh",
+          "wellman check --json"
+        ],
+        "evidence": "Provide an indexed guide, executable policy and CI checks for the catalog."
+      }
+    ]
+  }
 }
