@@ -1,0 +1,1113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellmanifest.dev/schemas/live/record/v1",
+  "title": "Wellmanifest Live diagnostic record v1",
+  "description": "One immutable revision of a diagnosis. No observation grants authority. Link targets and history are verified by the conformance checker.",
+  "x-live-taxonomy": {
+    "artifact_digest": {
+      "category": "contract",
+      "severity": "ERROR",
+      "code": "LIVE-CONTRACT-001",
+      "cause": "stale_manifest",
+      "check": "verify_digest",
+      "summary": "Artifact bytes differ from the manifest.",
+      "action": "Recompute the digest from the reviewed artifact and compare the pinned revision."
+    },
+    "version_drift": {
+      "category": "contract",
+      "severity": "ERROR",
+      "code": "LIVE-CONTRACT-001",
+      "cause": "version_mismatch",
+      "check": "compare_versions",
+      "summary": "A package and its release metadata disagree.",
+      "action": "Compare the root package, lock and release version on the same revision."
+    },
+    "policy_violation": {
+      "category": "contract",
+      "severity": "ERROR",
+      "code": "LIVE-CONTRACT-001",
+      "cause": "invalid_policy",
+      "check": "validate_policy",
+      "summary": "A declared policy failed validation.",
+      "action": "Replay the same rule with the declared parser and a known passing input."
+    },
+    "missing_governance": {
+      "category": "contract",
+      "severity": "ERROR",
+      "code": "LIVE-CONTRACT-001",
+      "cause": "incomplete_adoption",
+      "check": "verify_gate",
+      "summary": "A required governance input is absent or invalid.",
+      "action": "Verify the adoption lock, required files and workflow against a trusted base."
+    },
+    "operation_failed": {
+      "category": "runtime",
+      "severity": "ERROR",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "unspecified_failure",
+      "check": "reproduce_failure",
+      "summary": "A monitored operation failed.",
+      "action": "Check the operation result and reproduce it with a bounded input."
+    },
+    "operation_blocked": {
+      "category": "runtime",
+      "severity": "WARNING",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "blocked_dependency",
+      "check": "check_dependency",
+      "summary": "An operation could not proceed.",
+      "action": "Inspect its dependency and retry eligibility before taking action."
+    },
+    "execution_timeout": {
+      "category": "runtime",
+      "severity": "ERROR",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "time_limit",
+      "check": "measure_latency",
+      "summary": "The observed operation exceeded its deadline.",
+      "action": "Check duration, deadline and upstream latency on the same run."
+    },
+    "dependency_unavailable": {
+      "category": "runtime",
+      "severity": "ERROR",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "service_unavailable",
+      "check": "repeat_probe",
+      "summary": "A dependency reported an infrastructure failure.",
+      "action": "Compare a read-only health probe with a known healthy baseline."
+    },
+    "permission_denied": {
+      "category": "runtime",
+      "severity": "ERROR",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "access_or_quota",
+      "check": "check_access",
+      "summary": "Access or capacity prevented an operation.",
+      "action": "Inspect the approved scope and quota without exporting credentials."
+    },
+    "state_corruption": {
+      "category": "runtime",
+      "severity": "CRITICAL",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "inconsistent_state",
+      "check": "verify_state",
+      "summary": "The producer reported inconsistent stored state.",
+      "action": "Verify the read-only snapshot and compare an independent integrity receipt."
+    },
+    "verification_failed": {
+      "category": "runtime",
+      "severity": "ERROR",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "failed_check",
+      "check": "inspect_check",
+      "summary": "A verification step reported a failure.",
+      "action": "Match the check result to its inputs and distinguish failure from missing execution."
+    },
+    "persistent_failure": {
+      "category": "runtime",
+      "severity": "ERROR",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "repeated_failure",
+      "check": "group_attempts",
+      "summary": "Failures recur on the same operation.",
+      "action": "Group attempts by root cause and compare failure rates across time windows."
+    },
+    "error_spike": {
+      "category": "runtime",
+      "severity": "WARNING",
+      "code": "LIVE-RUNTIME-001",
+      "cause": "elevated_failures",
+      "check": "compare_rates",
+      "summary": "The short-term error rate increased.",
+      "action": "Check the denominator and compare against an equal-coverage baseline."
+    },
+    "traffic_surge": {
+      "category": "telemetry",
+      "severity": "WARNING",
+      "code": "LIVE-DIAGNOSIS-001",
+      "cause": "traffic_concentration",
+      "check": "compare_baseline",
+      "summary": "Traffic is concentrated on a route.",
+      "action": "Check the polling schedule and compare with expected traffic before escalation."
+    },
+    "schema_drift": {
+      "category": "telemetry",
+      "severity": "WARNING",
+      "code": "LIVE-DIAGNOSIS-001",
+      "cause": "schema_difference",
+      "check": "compare_schema",
+      "summary": "A producer reports a possible change in record shape.",
+      "action": "Compare the producer version and allowed extensions with an earlier window."
+    },
+    "event_invalid": {
+      "category": "telemetry",
+      "severity": "WARNING",
+      "code": "LIVE-DIAGNOSIS-001",
+      "cause": "invalid_event",
+      "check": "inspect_source",
+      "summary": "An observation could not be classified reliably.",
+      "action": "Check the source schema, time, identity and transport status."
+    },
+    "diagnosis_conflict": {
+      "category": "diagnosis",
+      "severity": "WARNING",
+      "code": "LIVE-DIAGNOSIS-001",
+      "cause": "disputed_classification",
+      "check": "audit_diagnosis",
+      "summary": "A previous diagnosis needs re-evaluation.",
+      "action": "Compare verified outcomes and add a counterexample before changing a rule."
+    },
+    "ticket_link_drift": {
+      "category": "diagnosis",
+      "severity": "WARNING",
+      "code": "LIVE-DIAGNOSIS-001",
+      "cause": "link_mismatch",
+      "check": "verify_links",
+      "summary": "A ticket or its case link cannot be verified.",
+      "action": "Resolve both links against the original store, then check the recorded signature."
+    }
+  },
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "signal": {
+      "enum": [
+        "artifact_digest",
+        "version_drift",
+        "policy_violation",
+        "missing_governance",
+        "operation_failed",
+        "operation_blocked",
+        "execution_timeout",
+        "dependency_unavailable",
+        "permission_denied",
+        "state_corruption",
+        "verification_failed",
+        "persistent_failure",
+        "error_spike",
+        "traffic_surge",
+        "schema_drift",
+        "event_invalid",
+        "diagnosis_conflict",
+        "ticket_link_drift"
+      ]
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^PLF-[0-9]{3,12}$"
+        },
+        "link": {
+          "type": "string",
+          "pattern": "^planfile://ticket/PLF-[0-9]{3,12}$"
+        },
+        "state": {
+          "enum": [
+            "active",
+            "done",
+            "canceled",
+            "failed",
+            "blocked"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "link",
+        "state"
+      ]
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "verdict": {
+          "enum": [
+            "confirmed",
+            "corrected",
+            "false_positive",
+            "inconclusive"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "reproduced",
+            "wrong_class",
+            "expected_behavior",
+            "insufficient_evidence"
+          ]
+        },
+        "corrected_signal": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/signal"
+            }
+          ]
+        },
+        "reviewer": {
+          "enum": [
+            "operator",
+            "independent",
+            "pilot"
+          ]
+        },
+        "evidence_sha256": {
+          "$ref": "#/$defs/sha256"
+        }
+      },
+      "required": [
+        "verdict",
+        "reason",
+        "corrected_signal",
+        "reviewer",
+        "evidence_sha256"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "confirmed"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "reproduced"
+              },
+              "corrected_signal": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "corrected"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "wrong_class"
+              },
+              "corrected_signal": {
+                "$ref": "#/$defs/signal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "false_positive"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "expected_behavior"
+              },
+              "corrected_signal": {
+                "const": null
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "verdict": {
+                "const": "inconclusive"
+              }
+            },
+            "required": [
+              "verdict"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reason": {
+                "const": "insufficient_evidence"
+              },
+              "corrected_signal": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    },
+    "opinion": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "enum": [
+            "d1:2b",
+            "qwen3.5:4b"
+          ]
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "invalid",
+            "timeout",
+            "unavailable"
+          ]
+        },
+        "suggestion": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/signal"
+            }
+          ]
+        }
+      },
+      "required": [
+        "model",
+        "status",
+        "suggestion"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "accepted"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "suggestion": {
+                "$ref": "#/$defs/signal"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "invalid",
+                  "timeout",
+                  "unavailable"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "suggestion": {
+                "const": null
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "wellmanifest.live/record/v1"
+    },
+    "authority": {
+      "const": "none"
+    },
+    "origin": {
+      "enum": [
+        "private",
+        "synthetic"
+      ]
+    },
+    "source": {
+      "enum": [
+        "uribus",
+        "urtlog",
+        "welllint",
+        "diagit",
+        "monag",
+        "reflex",
+        "system"
+      ]
+    },
+    "observed_at_us": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "evidence_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "signature": {
+      "$ref": "#/$defs/sha256"
+    },
+    "episode": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "case_id": {
+      "$ref": "#/$defs/sha256"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "previous_sha256": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/sha256"
+        }
+      ]
+    },
+    "signal": {
+      "$ref": "#/$defs/signal"
+    },
+    "category": {
+      "enum": [
+        "contract",
+        "runtime",
+        "telemetry",
+        "diagnosis"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "WARNING",
+        "ERROR",
+        "CRITICAL"
+      ]
+    },
+    "code": {
+      "enum": [
+        "LIVE-CONTRACT-001",
+        "LIVE-DIAGNOSIS-001",
+        "LIVE-RUNTIME-001"
+      ]
+    },
+    "card": {
+      "type": "string",
+      "pattern": "^live://case/[a-f0-9]{64}$"
+    },
+    "runbook": {
+      "type": "string",
+      "pattern": "^errors/runbooks/LIVE-[A-Z]+-001[.]md$"
+    },
+    "ticket": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/ticket"
+        }
+      ]
+    },
+    "opinions": {
+      "type": "array",
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/opinion"
+      }
+    },
+    "review": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/review"
+        }
+      ]
+    },
+    "runbook_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "catalog_version": {
+      "const": "0.1.0"
+    }
+  },
+  "required": [
+    "schema",
+    "authority",
+    "origin",
+    "source",
+    "observed_at_us",
+    "evidence_sha256",
+    "signature",
+    "episode",
+    "case_id",
+    "revision",
+    "previous_sha256",
+    "signal",
+    "category",
+    "severity",
+    "code",
+    "card",
+    "runbook",
+    "ticket",
+    "opinions",
+    "review",
+    "runbook_sha256",
+    "catalog_version"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "artifact_digest"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "contract"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-CONTRACT-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "version_drift"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "contract"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-CONTRACT-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "policy_violation"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "contract"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-CONTRACT-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "missing_governance"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "contract"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-CONTRACT-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "operation_failed"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "operation_blocked"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "execution_timeout"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "dependency_unavailable"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "permission_denied"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "state_corruption"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "CRITICAL"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "verification_failed"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "persistent_failure"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "ERROR"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "error_spike"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "runtime"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-RUNTIME-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "traffic_surge"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "telemetry"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-DIAGNOSIS-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "schema_drift"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "telemetry"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-DIAGNOSIS-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "event_invalid"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "telemetry"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-DIAGNOSIS-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "diagnosis_conflict"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "diagnosis"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-DIAGNOSIS-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "signal": {
+            "const": "ticket_link_drift"
+          }
+        },
+        "required": [
+          "signal"
+        ]
+      },
+      "then": {
+        "properties": {
+          "category": {
+            "const": "diagnosis"
+          },
+          "severity": {
+            "const": "WARNING"
+          },
+          "code": {
+            "const": "LIVE-DIAGNOSIS-001"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "revision": {
+            "const": 1
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "previous_sha256": {
+            "const": null
+          },
+          "ticket": {
+            "const": null
+          },
+          "review": {
+            "const": null
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "revision": {
+            "minimum": 2
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "then": {
+        "properties": {
+          "previous_sha256": {
+            "$ref": "#/$defs/sha256"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ticket": {
+            "const": null
+          }
+        },
+        "required": [
+          "ticket"
+        ]
+      },
+      "then": {
+        "properties": {
+          "review": {
+            "const": null
+          }
+        }
+      }
+    }
+  ]
+}

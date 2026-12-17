@@ -1,0 +1,15 @@
+version: '1.0'
+project:
+  name: wellmanifest-live
+  type: [python]
+  description: Validate diagnostic records and runbooks
+versioning:
+  strategy: semver
+  files:
+    - VERSION
+    - pyproject.toml:version
+publishing:
+  enabled: false
+strategies:
+  python:
+    publish_enabled: false

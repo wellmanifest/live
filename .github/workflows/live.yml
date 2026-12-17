@@ -1,0 +1,46 @@
+name: Live
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Case histories and runbooks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      WELLMANIFEST_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+      WELLLINT_RUNTIME: ${{ github.workspace }}/.subactor/cache/welllint
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install hash-pinned tools
+        run: |
+          set -euo pipefail
+          python3 -m venv .venv
+          source .venv/bin/activate
+          python -m pip install '.[test]' 'wellman @ https://codeload.github.com/wellmanifest/wellman/zip/2e8239b75e785929c33209f5fc3b616bb92947c5#sha256=ff6f202e866b5ac90490ac1774ec17cf47d38f938fc7ec7c7dde1dcf8379d2b5' 'welllint @ https://codeload.github.com/semcod/welllint/zip/87642b11df1aee8f7081eb7debf3c9d3fc930c8b#sha256=06e0b32936f1455af5bd785adbf893c105a4c26ca7fe4197207b4301da19812f'
+          welllint prepare --download
+          curl --proto '=https' -fsS --max-time 60 https://codeload.github.com/wellmanifest/logs/zip/182034ff2f6bad30ff02083b2bcfc978134835dc -o "$RUNNER_TEMP/logs.zip"
+          echo "8fbeb5ef565cb55415e67cc9f75ead7c75866c5bdbeae8502e3119311d5a4b30  $RUNNER_TEMP/logs.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/logs.zip" -d "$RUNNER_TEMP"
+      - name: Verify the pack, its installed form and its executable policy
+        run: |
+          set -euo pipefail
+          source .venv/bin/activate
+          python -m pytest -q
+          wellman check --json
+          logs="$RUNNER_TEMP/logs-182034ff2f6bad30ff02083b2bcfc978134835dc"
+          python -I "$logs/standard/logs_check.py" error-adoption --root "$logs" --catalog "$PWD/errors/catalog.v1.json" --format json
+          python -I operations/check.py > "$RUNNER_TEMP/source.json"
+          python -I -m wellmanifest_live.operations.check > "$RUNNER_TEMP/package.json"
+          cmp "$RUNNER_TEMP/source.json" "$RUNNER_TEMP/package.json"
+          python -I -m wellmanifest_live.operations.check --facts > "$RUNNER_TEMP/facts.json"
+          test -n "$WELLMANIFEST_BASE_SHA"
+          welllint check --mode all --repo "$GITHUB_REPOSITORY" --base "$WELLMANIFEST_BASE_SHA" --facts "$RUNNER_TEMP/facts.json" --json
