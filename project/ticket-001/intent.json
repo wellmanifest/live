@@ -1,0 +1,34 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-001",
+  "summary": "Define versioned anomaly records and evidence for diagnostic feedback",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-001/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".github/workflows/live.yml",
+    ".governance/docs.json",
+    "docs/README.md",
+    "docs/information/live.md",
+    "errors/**",
+    "goal.yaml",
+    "models/cases.json",
+    "models/live.schema.json",
+    "operations/check.py",
+    "pyproject.toml",
+    "tests/test_live.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null
+}
