@@ -1,0 +1,110 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-003",
+  "summary": "Distinguish sensor declarations from observed alarms in synthetic URI Bus fixtures",
+  "workstream": "application",
+  "classification": {
+    "kind": "BUG",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-003/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/fixtures/uribus-sensors.v1.json",
+    "tests/test_uribus_sensors.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "placement": {
+    "home": "wellmanifest",
+    "runtimeOwner": "semcod",
+    "shape": "domain_pack",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/docs",
+      "wellmanifest/logs",
+      "wellmanifest/uribus",
+      "wellmanifest/report",
+      "wellmanifest/policy-dsl",
+      "wellmanifest/planfile",
+      "wellmanifest/wellman"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "0c8a4ea19cd9ce423bf2ccf608047b9e20411ba4",
+    "targetBranch": "main",
+    "outcome": "Publish a test corpus of synthetic URI Bus observations to catch false alarms on declared Cotutorial sensors. Separate alarms and ambiguous live readings from a declaration linked to an active template and planned step.",
+    "nonGoals": [
+      "No raw events, production identifiers, model calls, package release or deployment.",
+      "The test data does not alter a consumer, adjudicate an operational incident or grant review authority."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 27,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add a portable test fixture with closed expectations. Rebuild identities and check parent links, negative controls and labels using the existing offline test job. Exercise consumers separately without importing candidate code in the Live gate.",
+      "components": [
+        {
+          "name": "corpus",
+          "paths": [
+            "tests/fixtures/uribus-sensors.v1.json"
+          ]
+        },
+        {
+          "name": "verification",
+          "paths": [
+            "tests/test_uribus_sensors.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the source-only sensor test corpus and tests together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "Verify a safe synthetic declaration with its template and step. Preserve actual alert and critical observations, healthy readings and unknown measurements as distinct controls."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "Reject broken signal expectations, malformed identities and missing or changed lineage. Check the same examples against the pinned producer and detector in an isolated replay."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q",
+          "./project/governance-check.sh",
+          "wellman check --json"
+        ],
+        "evidence": "Run the existing Live, Logs, Wellman and Welllint checks. Keep the package, public schema and runbook contents unchanged."
+      }
+    ]
+  }
+}

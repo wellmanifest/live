@@ -1,0 +1,1080 @@
+{
+  "schema": "wellmanifest.live/uribus-sensor-tests/v1",
+  "origin": "synthetic",
+  "examples": [
+    {
+      "id": "plan-root",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-ca3f6ac01e45f7f9",
+        "kind": "template",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00Z",
+          "at_us": 1704067200000000,
+          "time_path": "t/2024/01/01/00/00/00.000000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "template",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00Z"
+        },
+        "uri": {
+          "raw": "proc://cotutorial/scenario/fixture-plan",
+          "op_path": "op/proc/cotutorial/scenario/fixture-plan",
+          "scheme": "proc",
+          "service": "cotutorial",
+          "process": "scenario",
+          "action": "fixture-plan",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "urn": "urn:cotutorial:scenario:fixture-plan",
+            "role": "primary",
+            "digest": null,
+            "sensitivity": "internal",
+            "planned": true
+          }
+        ],
+        "status": "active",
+        "stage": "defined",
+        "log_type": "template",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-ca3f6ac01e45f7f9",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": null,
+        "summary": "Template: Check readiness",
+        "metadata": {
+          "tutorial_id": "fixture-plan",
+          "plan_hash": "8c9965f908c45d41ee6eeeb950ecad8ad404618d68b298dfa941b9658d512028",
+          "step_count": 1
+        },
+        "dsl": "TEMPLATE URT(at=2024-01-01T00:00:00Z, anchor=template) URI(proc://cotutorial/scenario/fixture-plan) URN_IN(none) URN_OUT(urn:cotutorial:scenario:fixture-plan) STATUS(active)"
+      }
+    },
+    {
+      "id": "plan-step",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-7ef4a2912d439ce3",
+        "kind": "intent",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "instant",
+          "at": "2024-01-01T00:00:00.000001Z",
+          "at_us": 1704067200000001,
+          "time_path": "t/2024/01/01/00/00/00.000001",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": null,
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.000001Z"
+        },
+        "uri": {
+          "raw": "proc://cotutorial/step/fixture-plan/ready",
+          "op_path": "op/proc/cotutorial/step/fixture-plan/ready",
+          "scheme": "proc",
+          "service": "cotutorial",
+          "process": "step/fixture-plan",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "urn": "urn:cotutorial:step:fixture-plan:ready",
+            "role": "primary",
+            "digest": null,
+            "sensitivity": "internal",
+            "planned": true
+          }
+        ],
+        "status": "planned",
+        "stage": "commissioned",
+        "log_type": "lifecycle",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-7ef4a2912d439ce3",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Read fixture state",
+        "metadata": {
+          "step_id": "ready",
+          "order": 1,
+          "actor": "machine",
+          "kind": "read",
+          "actions": []
+        },
+        "dsl": "PLAN URT(at=2024-01-01T00:00:00.000001Z) URI(proc://cotutorial/step/fixture-plan/ready) URN_IN(none) URN_OUT(urn:cotutorial:step:fixture-plan:ready) STATUS(planned)"
+      }
+    },
+    {
+      "id": "plan-declaration",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-d5fdeb44983a26f2",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.0001Z",
+          "at_us": 1704067200000100,
+          "time_path": "t/2024/01/01/00/00/00.000100",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.0001Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-d5fdeb44983a26f2",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Declare the readiness sensor.",
+        "metadata": {
+          "step_id": "ready",
+          "declared": true
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.0001Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "template-root",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-85aa060e5961960d",
+        "kind": "template",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.001Z",
+          "at_us": 1704067200001000,
+          "time_path": "t/2024/01/01/00/00/00.001000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "template",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.001Z"
+        },
+        "uri": {
+          "raw": "proc://cotutorial/scenario/fixture-template",
+          "op_path": "op/proc/cotutorial/scenario/fixture-template",
+          "scheme": "proc",
+          "service": "cotutorial",
+          "process": "scenario",
+          "action": "fixture-template",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "urn": "urn:cotutorial:scenario:fixture-template",
+            "role": "primary",
+            "digest": null,
+            "sensitivity": "internal",
+            "planned": true
+          }
+        ],
+        "status": "active",
+        "stage": "defined",
+        "log_type": "template",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-85aa060e5961960d",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": null,
+        "summary": "Template: Check readiness",
+        "metadata": {
+          "tutorial_id": "fixture-template",
+          "plan_hash": "9c187d0933f093d4696a8e7d84dd6fc066f6781a4c281404493802ed960a0609",
+          "step_count": 1
+        },
+        "dsl": "TEMPLATE URT(at=2024-01-01T00:00:00.001Z, anchor=template) URI(proc://cotutorial/scenario/fixture-template) URN_IN(none) URN_OUT(urn:cotutorial:scenario:fixture-template) STATUS(active)"
+      }
+    },
+    {
+      "id": "template-step",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-756ed9bdbbfa7781",
+        "kind": "template",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.001001Z",
+          "at_us": 1704067200001001,
+          "time_path": "t/2024/01/01/00/00/00.001001",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "template",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.001001Z"
+        },
+        "uri": {
+          "raw": "proc://cotutorial/step/fixture-template/ready",
+          "op_path": "op/proc/cotutorial/step/fixture-template/ready",
+          "scheme": "proc",
+          "service": "cotutorial",
+          "process": "step/fixture-template",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "urn": "urn:cotutorial:step:fixture-template:ready",
+            "role": "primary",
+            "digest": null,
+            "sensitivity": "internal",
+            "planned": true
+          }
+        ],
+        "status": "defined",
+        "stage": "defined",
+        "log_type": "template",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-756ed9bdbbfa7781",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-85aa060e5961960d",
+        "summary": "Read fixture state",
+        "metadata": {
+          "step_id": "ready",
+          "order": 1,
+          "actor": "machine",
+          "kind": "read",
+          "actions": []
+        },
+        "dsl": "TEMPLATE URT(at=2024-01-01T00:00:00.001001Z, anchor=template) URI(proc://cotutorial/step/fixture-template/ready) URN_IN(none) URN_OUT(urn:cotutorial:step:fixture-template:ready) STATUS(defined)"
+      }
+    },
+    {
+      "id": "template-declaration",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-1ee57f4e439af4bf",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.0011Z",
+          "at_us": 1704067200001100,
+          "time_path": "t/2024/01/01/00/00/00.001100",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.0011Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-1ee57f4e439af4bf",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-85aa060e5961960d",
+        "summary": "Declare the readiness sensor.",
+        "metadata": {
+          "step_id": "ready",
+          "declared": true
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.0011Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "observed-ready",
+      "expect": null,
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-a306b50654f6a24d",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.002Z",
+          "at_us": 1704067200002000,
+          "time_path": "t/2024/01/01/00/00/00.002000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.002Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "ok",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-a306b50654f6a24d",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "step_id": "ready",
+          "value": true
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.002Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(ok)"
+      }
+    },
+    {
+      "id": "observed-unknown",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-42860c6cfc423d84",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.003Z",
+          "at_us": 1704067200003000,
+          "time_path": "t/2024/01/01/00/00/00.003000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.003Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-42860c6cfc423d84",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.003Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "declared-false",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-6a94855d53391275",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.004Z",
+          "at_us": 1704067200004000,
+          "time_path": "t/2024/01/01/00/00/00.004000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.004Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-6a94855d53391275",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": false,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.004Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "integer-marker",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-85ed8a13707ad2ae",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.005Z",
+          "at_us": 1704067200005000,
+          "time_path": "t/2024/01/01/00/00/00.005000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.005Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-85ed8a13707ad2ae",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": 1,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.005Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "unexpected-reading",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-32bfc8ace26bda00",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.006Z",
+          "at_us": 1704067200006000,
+          "time_path": "t/2024/01/01/00/00/00.006000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.006Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-32bfc8ace26bda00",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": true,
+          "step_id": "ready",
+          "value": "unavailable"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.006Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "missing-cause",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-8f93f5ccb0de9514",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.007Z",
+          "at_us": 1704067200007000,
+          "time_path": "t/2024/01/01/00/00/00.007000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.007Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-8f93f5ccb0de9514",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": null,
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": true,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.007Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "foreign-source",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-dd961d5da5f37e02",
+        "kind": "sensor",
+        "source": "example-probe",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.008Z",
+          "at_us": 1704067200008000,
+          "time_path": "t/2024/01/01/00/00/00.008000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.008Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-dd961d5da5f37e02",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": true,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.008Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(unknown)"
+      }
+    },
+    {
+      "id": "observed-alert",
+      "expect": "operation_failed",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-27a006bc624f4980",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.009Z",
+          "at_us": 1704067200009000,
+          "time_path": "t/2024/01/01/00/00/00.009000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.009Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "alert",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-27a006bc624f4980",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "step_id": "ready",
+          "value": false
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.009Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(alert)"
+      }
+    },
+    {
+      "id": "observed-critical",
+      "expect": "operation_failed",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-198822b9b8e28e24",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.01Z",
+          "at_us": 1704067200010000,
+          "time_path": "t/2024/01/01/00/00/00.010000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.01Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "critical",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-198822b9b8e28e24",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "step_id": "ready",
+          "value": false
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.01Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(critical)"
+      }
+    },
+    {
+      "id": "alert-with-marker",
+      "expect": "operation_failed",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-eacaff1851a50170",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.011Z",
+          "at_us": 1704067200011000,
+          "time_path": "t/2024/01/01/00/00/00.011000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.011Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "alert",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-eacaff1851a50170",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": true,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.011Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(alert)"
+      }
+    },
+    {
+      "id": "critical-with-marker",
+      "expect": "operation_failed",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-bf9f86618e2dbacb",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.012Z",
+          "at_us": 1704067200012000,
+          "time_path": "t/2024/01/01/00/00/00.012000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.012Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [],
+        "status": "critical",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-bf9f86618e2dbacb",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": true,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.012Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(none) STATUS(critical)"
+      }
+    },
+    {
+      "id": "declared-with-output",
+      "expect": "event_invalid",
+      "record": {
+        "schema": "uritime.urtlog.record/v2",
+        "event_id": "evt-7ba6f89297df6924",
+        "kind": "sensor",
+        "source": "cotutorial",
+        "urt": {
+          "kind": "relative",
+          "at": "2024-01-01T00:00:00.013Z",
+          "at_us": 1704067200013000,
+          "time_path": "t/2024/01/01/00/00/00.013000",
+          "start": null,
+          "end": null,
+          "step_seconds": 0,
+          "anchor": "sensor",
+          "tzid": "UTC",
+          "urt_uri": "urt:v1:instant:2024-01-01T00:00:00.013Z"
+        },
+        "uri": {
+          "raw": "sensor://cotutorial/fixture/ready",
+          "op_path": "op/sensor/cotutorial/fixture/ready",
+          "scheme": "sensor",
+          "service": "cotutorial",
+          "process": "fixture",
+          "action": "ready",
+          "params": {}
+        },
+        "inputs": [],
+        "outputs": [
+          {
+            "urn": "urn:cotutorial:fixture:observation",
+            "role": "primary",
+            "digest": null,
+            "sensitivity": "internal",
+            "planned": false
+          }
+        ],
+        "status": "unknown",
+        "stage": "observed",
+        "log_type": "sensor",
+        "log_urn": null,
+        "run_id": null,
+        "parent_run_id": null,
+        "call_path": "/evt-7ba6f89297df6924",
+        "custody": {
+          "commissioned_by": "cotutorial",
+          "delegation_chain": [],
+          "executed_by": "cotutorial",
+          "recipients": []
+        },
+        "repository": null,
+        "actor": "cotutorial",
+        "sensitivity": "internal",
+        "owner_principal": "cotutorial",
+        "causation_id": "evt-ca3f6ac01e45f7f9",
+        "summary": "Synthetic readiness observation.",
+        "metadata": {
+          "declared": true,
+          "step_id": "ready"
+        },
+        "dsl": "SENSOR URT(at=2024-01-01T00:00:00.013Z, anchor=sensor) URI(sensor://cotutorial/fixture/ready) URN_IN(none) URN_OUT(urn:cotutorial:fixture:observation) STATUS(unknown)"
+      }
+    }
+  ]
+}
