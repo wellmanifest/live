@@ -1,0 +1,11 @@
+{
+  "OBSERVATION_AVAILABLE": true,
+  "IN_WINDOW": true,
+  "ROUTE_MONITORED": false,
+  "GRACE_ELAPSED": true,
+  "HAS_RESULT": true,
+  "RESULT_DISPUTED": false,
+  "RECEIPT_DISPUTED": false,
+  "HTTP_REPORTED_AS_VERIFIED": true,
+  "HTTP_CORROBORATED": true
+}
