@@ -1,0 +1,138 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Publish six synthetic runtime observations and verify independent classifications",
+  "workstream": "integration",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P1",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "VERSION",
+    "docs/information/live.md",
+    "models/challenge.schema.json",
+    "models/challenge.v1.json",
+    "operations/challenge.py",
+    "operations/check.py",
+    "pyproject.toml",
+    "tests/test_live.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [
+    "python"
+  ],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "placement": {
+    "home": "wellmanifest",
+    "runtimeOwner": "semcod",
+    "shape": "domain_pack",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/docs",
+      "wellmanifest/logs",
+      "wellmanifest/uribus",
+      "wellmanifest/report",
+      "wellmanifest/policy-dsl",
+      "wellmanifest/planfile",
+      "wellmanifest/wellman"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "3891129b96121287ea761dc59111496a0461ab20",
+    "targetBranch": "main",
+    "outcome": "Define a public, reproducible challenge that separates an operation failure from a blocked operation or a failed check. Assess missing and retried votes separately.",
+    "nonGoals": [
+      "No raw incident examples, runtime capture, provider calls or private identifiers in Live.",
+      "No production mutations, changes to historical cases, automated review or package release."
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 105,
+    "budgets": {
+      "maxImplementationFiles": 8,
+      "maxAffectedComponents": 4,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Publish only balanced synthetic observations and closed answer choices. Validate them before exporting blinded prompts, verify answer provenance and retention of first attempts, and expose an offline policy fact. Preserve the existing case schema and its fingerprint.",
+      "components": [
+        {
+          "name": "challenge",
+          "paths": [
+            "models/challenge.schema.json",
+            "models/challenge.v1.json",
+            "operations/challenge.py",
+            "operations/check.py"
+          ]
+        },
+        {
+          "name": "verification",
+          "paths": [
+            "tests/test_live.py"
+          ]
+        },
+        {
+          "name": "guide",
+          "paths": [
+            "docs/information/live.md"
+          ]
+        },
+        {
+          "name": "version",
+          "paths": [
+            "VERSION",
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "Synthetic challenge and blinded question set v1",
+        "Offline answer grading",
+        "Independent challenge policy fact"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the additive challenge, policy fact, package and guide together. Keep the prior case schema and examples unchanged."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_live.py"
+        ],
+        "evidence": "Pin a balanced synthetic corpus with six distinct public observations, validate the question set and withhold the answer key from exported prompts."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q tests/test_live.py"
+        ],
+        "evidence": "Grade duplicate, incorrect, missing and retried answers without consulting a provider, changing historical opinions or printing untrusted input."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q tests/test_live.py",
+          "./project/governance-check.sh",
+          "wellman check --json"
+        ],
+        "evidence": "Keep case and runbook conformance compatible, check the installed package and fail the DSL policy on a malformed challenge."
+      }
+    ]
+  }
+}

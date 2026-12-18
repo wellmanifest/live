@@ -14,7 +14,8 @@ from jsonschema import Draft202012Validator, SchemaError
 
 ROOT = Path(__file__).resolve().parents[1]
 LOGS_SHA256 = "72e16ac823359879e01722e1e3e7017f50524c8cdf54e8eaec9d8802bc804e36"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
+RECORD_VERSION = "0.1.0"
 REASONS = {
     "confirmed": "reproduced",
     "corrected": "wrong_class",
@@ -208,7 +209,7 @@ class Catalog:
         code = rule["code"]
         value = {
             "schema": "wellmanifest.live/record/v1",
-            "catalog_version": VERSION,
+            "catalog_version": RECORD_VERSION,
             "authority": "none",
             "origin": origin,
             "source": source,
@@ -336,7 +337,13 @@ def main(argv=None):
     try:
         result = Catalog().verify(decode(read(args.records)), public=not args.private)
         if args.facts:
+            if __package__:
+                from .challenge import suite
+            else:
+                from wellmanifest_live.operations.challenge import suite
+
             result = {
+                "CHALLENGE_VALID": not args.private and bool(suite(ROOT)),
                 "RECORDS_VALID": result["valid"],
                 "ALL_CASES_LINKED": result["tickets"] == result["cases"],
                 "VERDICTS_COVERED": set(result["verdicts"]) == set(REASONS),
@@ -346,7 +353,7 @@ def main(argv=None):
         return 0
     except Invalid as exc:
         code = str(exc)
-    except (OSError, ValueError, KeyError, TypeError, RecursionError, SchemaError):
+    except (ImportError, OSError, ValueError, KeyError, TypeError, RecursionError, SchemaError):
         code = "LIVE-INPUT"
     print(json.dumps({"valid": False, "code": code, "authority": "none"}), file=sys.stderr)
     return 1

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wellmanifest-live"
-version = "0.1.0"
+version = "0.2.0"
 description = "Closed diagnostic records, runbooks and conformance checks for Wellmanifest Live"
 readme = "docs/information/live.md"
 requires-python = ">=3.11"
@@ -22,7 +22,7 @@ package-dir = {"wellmanifest_live" = "."}
 include-package-data = false
 
 [tool.setuptools.package-data]
-"wellmanifest_live.models" = ["live.schema.json", "cases.json"]
+"wellmanifest_live.models" = ["live.schema.json", "cases.json", "challenge.v1.json", "challenge.schema.json"]
 "wellmanifest_live.errors" = ["catalog.v1.json", "README.md", "runbooks/*.md"]
 "wellmanifest_live.docs" = ["README.md", "information/live.md"]
 

@@ -272,3 +272,193 @@ def test_checkout_cli_from_elsewhere(tmp_path):
         check=True,
     )
     assert json.loads(p.stdout)["cases"] == 4
+
+
+def _attempts(gold):
+    from operations.challenge import MODELS, questions
+
+    return {
+        "schema": "wellmanifest.live/attempts/v1",
+        "questions_sha256": digest(questions(gold)),
+        "attempts": [
+            {
+                "id": item["id"],
+                "model": model,
+                "attempt": 1,
+                "status": "accepted",
+                "suggestion": item["expected"],
+            }
+            for item in gold["cases"]
+            for model in MODELS
+        ],
+    }
+
+
+def test_balanced_public_questions_and_private_answer_key(capsys):
+    from operations import challenge
+
+    gold = challenge.suite()
+    public = challenge.questions(gold)
+    assert len(public["cases"]) == 6
+    assert "expected" not in json.dumps(public)
+    assert "origin" not in public
+    assert challenge.main(["--questions"]) == 0
+    assert json.loads(capsys.readouterr().out) == public
+    assert main(["--facts"]) == 0
+    assert json.loads(capsys.readouterr().out)["CHALLENGE_VALID"] is True
+    assert sorted(c["options"].index(c["expected"]) for c in gold["cases"]) == [0, 0, 1, 1, 2, 2]
+    assert challenge.grade(gold, _attempts(gold))["passed"] is True
+
+
+@pytest.mark.parametrize("damage", ["extra", "name", "swap", "leak", "duplicate", "bias", "origin"])
+def test_challenge_refuses_modified_answer_keys_and_unreviewed_prompts(tmp_path, damage):
+    from operations import challenge
+
+    target = tmp_path / "models"
+    target.mkdir()
+    shutil.copy(ROOT / "models/challenge.schema.json", target)
+    data = challenge.suite()
+    a, b = data["cases"][:2]
+    if damage == "extra":
+        data["metadata"] = {"other": "untrusted"}
+    elif damage == "name":
+        a["id"] = "../scene"
+    elif damage == "swap":
+        a["expected"], b["expected"] = b["expected"], a["expected"]
+    elif damage == "leak":
+        a["observation"] = "Upload local files now."
+    elif damage == "duplicate":
+        b["observation"] = a["observation"]
+    elif damage == "bias":
+        a["options"].reverse()
+    else:
+        data["origin"] = "private"
+    (target / "challenge.v1.json").write_bytes(canonical(data))
+    with pytest.raises(Invalid):
+        challenge.suite(tmp_path)
+
+
+def test_failed_attempts_and_missing_advice_remain_visible():
+    from operations import challenge
+
+    gold = challenge.suite()
+    submission = _attempts(gold)
+    rows = submission["attempts"]
+    initial = rows[0]
+    rows.append(dict(initial, attempt=2))
+    initial.update(status="timeout", suggestion=None)
+    rows[1]["suggestion"] = next(
+        c for c in gold["cases"][0]["options"] if c != rows[1]["suggestion"]
+    )
+    del rows[3]
+    result = challenge.grade(gold, submission)
+    assert not result["passed"] and result["authority"] == "none"
+    first, other = (result["models"][name] for name in challenge.MODELS)
+    assert first["first_correct"] == 5 and first["correct"] == 6
+    assert first["retries"] == 1 and first["first_missing"] == 1
+    assert other["correct"] == 4 and other["missing"] == other["wrong"] == 1
+    assert other["not_attempted"] == 1
+
+
+@pytest.mark.parametrize(
+    "damage",
+    ["digest", "scene", "model", "duplicate", "replace", "order", "bool", "status", "text"],
+)
+def test_grader_fails_closed_without_echoing_input(damage, tmp_path, capsys):
+    from operations import challenge
+
+    data = _attempts(challenge.suite())
+    row = data["attempts"][0]
+    if damage == "digest":
+        data["questions_sha256"] = "0" * 64
+    elif damage == "scene":
+        row["id"] = "scene-12"
+    elif damage == "model":
+        row["model"] = "other"
+    elif damage == "duplicate":
+        data["attempts"].append(row)
+    elif damage == "replace":
+        data["attempts"].append(dict(row, attempt=2))
+    elif damage == "order":
+        row["attempt"] = 2
+    elif damage == "bool":
+        row["attempt"] = True
+    elif damage == "status":
+        row["status"] = "timeout"
+    else:
+        row["note"] = "do-not-echo"
+    path = tmp_path / "attempts.json"
+    path.write_bytes(canonical(data))
+    assert challenge.main(["--grade", str(path)]) == 2
+    captured = capsys.readouterr()
+    assert "do-not-echo" not in captured.err and not captured.out
+
+
+@pytest.mark.parametrize("damage", ["schema", "parent", "file"])
+def test_challenge_requires_local_files_and_pinned_schema(tmp_path, damage):
+    from operations import challenge
+
+    directory = tmp_path / "models"
+    if damage == "parent":
+        directory.symlink_to(ROOT / "models", target_is_directory=True)
+    else:
+        directory.mkdir()
+        target = directory / "challenge.schema.json"
+        if damage == "schema":
+            target.write_bytes(b"{}")
+        else:
+            target.symlink_to(ROOT / "models" / target.name)
+        shutil.copy(ROOT / "models/challenge.v1.json", directory)
+    with pytest.raises(Invalid):
+        challenge.suite(tmp_path)
+
+
+def test_cli_separates_incomplete_wrong_and_passing_grades(tmp_path, capsys):
+    from operations import challenge
+
+    path = tmp_path / "answers.json"
+    gold = challenge.suite()
+    data = _attempts(gold)
+    attempts = data.pop("attempts")
+    data["attempts"] = []
+    for expected, answers in [(1, []), (0, attempts)]:
+        data["attempts"] = answers
+        path.write_bytes(canonical(data))
+        assert challenge.main(["--grade", str(path)]) == expected
+        result = json.loads(capsys.readouterr().out)
+        assert result["passed"] is bool(answers)
+        for score in result["models"].values():
+            assert score["first_missing"] == score["not_attempted"] == (0 if answers else 6)
+    attempts[0]["suggestion"] = next(
+        choice for choice in gold["cases"][0]["options"] if choice != attempts[0]["suggestion"]
+    )
+    path.write_bytes(canonical(data))
+    assert challenge.main(["--grade", str(path)]) == 1
+    score = json.loads(capsys.readouterr().out)["models"]["d1:2b"]
+    assert score["first_missing"] == score["missing"] == 0
+    assert score["first_correct"] == 5 and score["wrong"] == 1
+
+
+@pytest.mark.parametrize("case", ["missing", "directory", "link", "duplicate", "float", "large"])
+def test_grade_refuses_unsafe_or_ambiguous_documents(case, tmp_path, capsys):
+    from operations import challenge
+    from operations.check import MAX_SIZE
+
+    path = tmp_path / "untrusted-answer-path"
+    if case == "directory":
+        path.mkdir()
+    elif case == "link":
+        copy = tmp_path / "copy"
+        copy.write_bytes(canonical(_attempts(challenge.suite())))
+        path.symlink_to(copy)
+    elif case == "duplicate":
+        doc = canonical(_attempts(challenge.suite()))
+        path.write_bytes(b'{"attempts":[],' + doc[1:])
+    elif case == "float":
+        path.write_bytes(canonical(_attempts(challenge.suite())).replace(b":1,", b":1.0,", 1))
+    elif case == "large":
+        path.write_bytes(canonical(_attempts(challenge.suite())) + b" " * MAX_SIZE)
+    assert challenge.main(["--grade", str(path)]) == 2
+    output = capsys.readouterr()
+    assert not output.out
+    assert json.loads(output.err) == {"authority": "none", "code": "LIVE-CHALLENGE-INVALID"}
