@@ -1,0 +1,114 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-005",
+  "summary": "Exercise route coverage and evidence rules with a portable Policy DSL fixture",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-005/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/fixtures/monitor-policy/facts/covered.json",
+    "tests/fixtures/monitor-policy/facts/unmonitored.json",
+    "tests/fixtures/monitor-policy/monitor.policy",
+    "tests/fixtures/monitor-policy/tests/test_monitor_policy.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "placement": {
+    "home": "wellmanifest",
+    "runtimeOwner": "semcod",
+    "shape": "domain_pack",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/docs",
+      "wellmanifest/logs",
+      "wellmanifest/uribus",
+      "wellmanifest/report",
+      "wellmanifest/policy-dsl",
+      "wellmanifest/planfile",
+      "wellmanifest/wellman"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "497fc75d9f34094a2088a08a6527007af4ff3665",
+    "targetBranch": "main",
+    "outcome": "Make the observation coverage examples executable as a separate strict Policy DSL fixture. Identify coverage failures and disputed evidence without mixing task outcome with monitor conformance.",
+    "nonGoals": [
+      "No raw observations, model calls, package release, monitor configuration or deployment.",
+      "This optional fixture cannot certify a production source or grant approval."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 4,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Keep the fixture opt-in and separate from the installed catalog policy. Run its conformance tests with the existing pinned Welllint toolchain and use only synthetic case projections.",
+      "components": [
+        {
+          "name": "policy",
+          "paths": [
+            "tests/fixtures/monitor-policy/monitor.policy",
+            "tests/fixtures/monitor-policy/facts/covered.json",
+            "tests/fixtures/monitor-policy/facts/unmonitored.json"
+          ]
+        },
+        {
+          "name": "verification",
+          "paths": [
+            "tests/fixtures/monitor-policy/tests/test_monitor_policy.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the optional profile, its two fact inputs and the conformance test together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "Supply a strict profile with stable findings for route, deadline, contradictory results and unsupported transport claims. Fail closed if observation inputs are unavailable."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "Evaluate the published observation examples and independent counterexamples. Include a working and a failing Boolean input file for offline use."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q",
+          "./project/governance-check.sh",
+          "wellman check --json"
+        ],
+        "evidence": "Check Live, the pinned DSL runtime and the packaged adapters. Verify that a terminal failure is allowed, and an unmonitored success fails under the same evidence conditions."
+      }
+    ]
+  }
+}
