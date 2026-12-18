@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Live synthetic diagnosis challenge v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "origin", "cases"],
+  "properties": {
+    "schema": {"const": "wellmanifest.live/challenge/v1"},
+    "origin": {"const": "synthetic"},
+    "cases": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "observation", "options", "expected"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^scene-0[1-6]$"},
+          "observation": {"type": "string", "pattern": "^[A-Za-z0-9 .,]+$", "minLength": 24, "maxLength": 160},
+          "options": {
+            "type": "array",
+            "uniqueItems": true,
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {"$ref": "#/$defs/label"}
+          },
+          "expected": {"$ref": "#/$defs/label"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "label": {"enum": ["operation_blocked", "operation_failed", "verification_failed"]}
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "schema": "wellmanifest.live/challenge/v1",
+  "origin": "synthetic",
+  "cases": [
+    {
+      "id": "scene-01",
+      "observation": "A review is waiting because a required dependency is unavailable. The review did not start.",
+      "options": [
+        "operation_blocked",
+        "operation_failed",
+        "verification_failed"
+      ],
+      "expected": "operation_blocked"
+    },
+    {
+      "id": "scene-02",
+      "observation": "The verifier ran a test suite. An assertion was false and the test suite returned exit status 1.",
+      "options": [
+        "operation_failed",
+        "operation_blocked",
+        "verification_failed"
+      ],
+      "expected": "verification_failed"
+    },
+    {
+      "id": "scene-03",
+      "observation": "The worker started its export job. The export crashed while generating output.",
+      "options": [
+        "verification_failed",
+        "operation_failed",
+        "operation_blocked"
+      ],
+      "expected": "operation_failed"
+    },
+    {
+      "id": "scene-04",
+      "observation": "The data import could not start because it was still waiting for the required approval.",
+      "options": [
+        "verification_failed",
+        "operation_blocked",
+        "operation_failed"
+      ],
+      "expected": "operation_blocked"
+    },
+    {
+      "id": "scene-05",
+      "observation": "The nightly conversion started, raised an exception in its main function and stopped before the result was saved.",
+      "options": [
+        "operation_failed",
+        "verification_failed",
+        "operation_blocked"
+      ],
+      "expected": "operation_failed"
+    },
+    {
+      "id": "scene-06",
+      "observation": "The consistency checker ran to completion and reported two invalid records.",
+      "options": [
+        "operation_blocked",
+        "operation_failed",
+        "verification_failed"
+      ],
+      "expected": "verification_failed"
+    }
+  ]
+}

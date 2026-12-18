@@ -3,17 +3,20 @@
   "schema": "wellmanifest.docs/document/v1",
   "id": "live",
   "kind": "information",
-  "version": 1,
+  "version": 2,
   "title": "Reviewing a diagnostic case with Wellmanifest Live",
   "status": "draft",
   "owner": "wellmanifest/live",
   "scope": "repository",
   "created": "2026-12-17",
-  "updated": "2026-12-17",
-  "review_after": "2027-03-17",
-  "source_revision": "b87eddd3e5c4569039ef42d2e0ae3e75355e6a8b",
+  "updated": "2026-12-18",
+  "review_after": "2027-03-18",
+  "source_revision": "3891129b96121287ea761dc59111496a0461ab20",
   "affected_repositories": ["wellmanifest/live"],
   "evidence": [
+    "repo://wellmanifest/live/models/challenge.v1.json",
+    "repo://wellmanifest/live/models/challenge.schema.json",
+    "repo://wellmanifest/live/operations/challenge.py",
     "repo://wellmanifest/live/models/live.schema.json",
     "repo://wellmanifest/live/models/cases.json",
     "repo://wellmanifest/live/operations/check.py",
@@ -129,6 +132,58 @@ the reviewed interpretation while leaving the first observation intact.
    false alarms and missing model results separately. An empty denominator
    is unknown. A local validation result provides no publication authority.
 
+### Compare advisers on six public observations
+
+The [synthetic challenge](../../models/challenge.v1.json) distinguishes a task
+that could not start, a task that crashed, and a check that ran and reported
+a problem. Each label occurs twice. Each correct option position also occurs
+twice. The [schema](../../models/challenge.schema.json) closes the vocabulary.
+The [offline checker](../../operations/challenge.py) pins the complete corpus
+so a new sentence, reordered answer or changed label needs separate review.
+The answer key remains public for reproducibility. Only the blinded question
+export belongs in a model request.
+
+Use the installed distribution in a trusted environment. Write both files
+to a private scratch directory. The first command makes no network request.
+
+```sh
+python -I -m wellmanifest_live.operations.challenge --questions > "$PRIVATE/questions.json"
+python -I -m wellmanifest_live.operations.challenge --grade "$PRIVATE/attempts.json"
+```
+
+Between the two commands, collect the responses with a separate adviser
+runner. Each request uses only the observation and the three choices.
+Keep attempts in order for each question and model. This abbreviated example
+leaves eleven first attempts missing.
+
+```json
+{
+  "schema": "wellmanifest.live/attempts/v1",
+  "questions_sha256": "fe8a6b9e5cfb2394f211c5e43668625bf8438602d303b0ac45e2d11ac859f128",
+  "attempts": [
+    {"id": "scene-01", "model": "d1:2b", "attempt": 1, "status": "timeout", "suggestion": null},
+    {"id": "scene-01", "model": "d1:2b", "attempt": 2, "status": "accepted", "suggestion": "operation_blocked"}
+  ]
+}
+```
+
+The digest covers canonical JSON of the questions without the terminal
+newline. Each model gets six possible first attempts. Allowed model IDs
+are `d1:2b` and `qwen3.5:4b`. Only `accepted` carries a choice.
+`timeout`, `invalid` and `unavailable` require a null suggestion and
+allow a subsequent attempt up to a total of three. An accepted answer
+cannot be replaced, even if it is wrong. The scorer retains first-attempt
+coverage and accuracy separately from final accuracy. An absent result
+counts as missing. Report retries and unanswered items alongside accuracy.
+
+The grading command exits 0 for twelve correct final answers, 1 for
+incomplete or incorrect answers, and 2 for invalid input. It cannot
+establish provider identity, availability outside the sample, independence
+of a runner with access to the answer key or readiness for deployment.
+The CI policy validates the fixture offline. Grading never changes a ticket,
+an earlier opinion or a catalog record. This distribution retains the
+original `0.1.0` case format and catalog fingerprint.
+
 ### Check the standard
 
 Use Python 3.11 or newer. From a reviewed checkout run the following.
@@ -149,12 +204,12 @@ metadata. The executable command and pins are in the CI job.
 
 ```dsl
 DOCUMENT LIVE_CONFORMANCE
-VERSION 1
+VERSION 2
 MODE STRICT
 PURPOSE "Require verifiable histories and a safe public example corpus"
 POLICY "semcod.welllint/standard/v1"
 OWNER = "wellmanifest/live"
-INPUTS IN ["RECORDS_VALID", "ALL_CASES_LINKED", "VERDICTS_COVERED", "PUBLIC_EXAMPLES", "GOVERNED", "CI_DECLARED"]
+INPUTS IN ["RECORDS_VALID", "ALL_CASES_LINKED", "VERDICTS_COVERED", "PUBLIC_EXAMPLES", "CHALLENGE_VALID", "GOVERNED", "CI_DECLARED"]
 
 RULE LIVE-RECORDS-001 TYPE REQUIRED
 WHEN TRUE
@@ -174,6 +229,11 @@ DO VALIDATE "tests/test_live.py"
 RULE LIVE-PRIVACY-001 TYPE REQUIRED
 WHEN TRUE
 ASSERT PUBLIC_EXAMPLES
+DO VALIDATE "tests/test_live.py"
+
+RULE LIVE-CHALLENGE-001 TYPE REQUIRED
+WHEN TRUE
+ASSERT CHALLENGE_VALID
 DO VALIDATE "tests/test_live.py"
 
 RULE LIVE-GOVERNANCE-001 TYPE REQUIRED
