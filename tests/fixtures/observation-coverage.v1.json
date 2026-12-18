@@ -1,0 +1,283 @@
+{
+  "schema": "wellmanifest.live/advisory-route-tests/v1",
+  "origin": "synthetic",
+  "window": {
+    "since_us": 1000000000,
+    "until_us": 1900000000,
+    "grace_us": 300000000
+  },
+  "examples": [
+    {
+      "id": "original-route",
+      "monitored": ["proc://example/advisory/model-a"],
+      "plan": {"event_id": "plan-0000000000000001", "uri": "proc://example/advisory/model-a", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000001", "causation_id": "plan-0000000000000001", "uri": "proc://example/advisory/model-a", "at_us": 1010000000, "status": "succeeded", "http_status": 200, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "665e994827f6b03167e80c1513eb356e0d4f013f2e03a3b345e1e5e3c24dfca6", "at_us": 1009000000, "http_status": 200}],
+      "expected": {"coverage": "covered", "outcome": "succeeded", "transport": "matched", "http_status": 200}
+    },
+    {
+      "id": "changed-route",
+      "monitored": ["proc://example/advisory/model-a"],
+      "plan": {"event_id": "plan-0000000000000002", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000002", "causation_id": "plan-0000000000000002", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": 200, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "000f6f4ade1994bef54e26f1e2086872e8e49e1fc61d6a67cdf9b53f8cf9fb34", "at_us": 1009000000, "http_status": 200}],
+      "expected": {"coverage": "missing", "outcome": "succeeded", "transport": "matched", "http_status": 200}
+    },
+    {
+      "id": "unwatched-failure",
+      "monitored": ["proc://example/advisory/model-a"],
+      "plan": {"event_id": "plan-0000000000000003", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000003", "causation_id": "plan-0000000000000003", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": null, "receipt_id": null}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "36d43aa2828774bdaf9bf770712d0689b0d24fc6278a95eab7208d8b1daf46d6", "at_us": 1012000000, "http_status": 503}],
+      "expected": {"coverage": "missing", "outcome": "failed", "transport": "gateway_only", "http_status": 503}
+    },
+    {
+      "id": "changed-route-monitored",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000004", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000004", "causation_id": "plan-0000000000000004", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "d0cd7f344dd11f0ad7602431b5bde4570bda5c515d503374547903dd37300c0a", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "matched", "http_status": 503}
+    },
+    {
+      "id": "different-route",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000005", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000005", "causation_id": "plan-0000000000000005", "uri": "proc://example/advisory/model-a", "at_us": 1010000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "different-plan",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000006", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000006", "causation_id": "plan-ffffffffffffffff", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "different-result-id",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000007", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-ffffffffffffffff", "causation_id": "plan-0000000000000007", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "before-plan",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000008", "uri": "proc://example/advisory/model-b", "at_us": 1010000000},
+      "results": [{"event_id": "result-0000000000000008", "causation_id": "plan-0000000000000008", "uri": "proc://example/advisory/model-b", "at_us": 1000000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "just-within-grace",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000009", "uri": "proc://example/advisory/model-b", "at_us": 1600000001},
+      "results": [],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "pending", "transport": null, "http_status": null}
+    },
+    {
+      "id": "grace-reached",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000000a", "uri": "proc://example/advisory/model-b", "at_us": 1600000000},
+      "results": [],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "unwatched-overdue",
+      "monitored": ["proc://example/advisory/model-a"],
+      "plan": {"event_id": "plan-000000000000000b", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [],
+      "gateway": [],
+      "expected": {"coverage": "missing", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "past-plan",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000000c", "uri": "proc://example/advisory/model-b", "at_us": 999999999},
+      "results": [{"event_id": "result-000000000000000c", "causation_id": "plan-000000000000000c", "uri": "proc://example/advisory/model-b", "at_us": 1009999999, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "outside_window", "outcome": null, "transport": null, "http_status": null}
+    },
+    {
+      "id": "future-plan",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000000d", "uri": "proc://example/advisory/model-b", "at_us": 1900000000},
+      "results": [],
+      "gateway": [],
+      "expected": {"coverage": "outside_window", "outcome": null, "transport": null, "http_status": null}
+    },
+    {
+      "id": "end-exclusive",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000000e", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000000e", "causation_id": "plan-000000000000000e", "uri": "proc://example/advisory/model-b", "at_us": 1900000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "end-minus-one",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000000f", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000000f", "causation_id": "plan-000000000000000f", "uri": "proc://example/advisory/model-b", "at_us": 1899999999, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "succeeded", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "canceled-intent",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000010", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000010", "causation_id": "plan-0000000000000010", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "canceled", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "canceled", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "undetermined-result",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000011", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000011", "causation_id": "plan-0000000000000011", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "unknown", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "receipt-without-result",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000012", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "8c3e74d481096b355d891395a9aa3248c1a22ce8f0fced41010ce72fd94e0b92", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "overdue", "transport": null, "http_status": null}
+    },
+    {
+      "id": "replayed",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000013", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000013", "causation_id": "plan-0000000000000013", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": 200, "receipt_id": "11111111111111111111111111111111"}, {"event_id": "result-0000000000000013", "causation_id": "plan-0000000000000013", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": 200, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "800134b21be6bf39650c84a99476dc03b66545b816a5efe3e968bd33e6713e47", "at_us": 1009000000, "http_status": 200}, {"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "800134b21be6bf39650c84a99476dc03b66545b816a5efe3e968bd33e6713e47", "at_us": 1009000000, "http_status": 200}],
+      "expected": {"coverage": "covered", "outcome": "succeeded", "transport": "matched", "http_status": 200}
+    },
+    {
+      "id": "two-outcomes",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000014", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000014", "causation_id": "plan-0000000000000014", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": null, "receipt_id": null}, {"event_id": "result-0000000000000014", "causation_id": "plan-0000000000000014", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "conflict", "transport": null, "http_status": null}
+    },
+    {
+      "id": "response-after-client",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000015", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000015", "causation_id": "plan-0000000000000015", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": null, "receipt_id": null}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "15696013551f89106021fc4b730357735f1608a90536a913d4fe8ff764c9a95a", "at_us": 1011000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "gateway_only", "http_status": 503}
+    },
+    {
+      "id": "wrong-request-hash",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000016", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000016", "causation_id": "plan-0000000000000016", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": null, "receipt_id": null}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "client-only",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000017", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000017", "causation_id": "plan-0000000000000017", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "receipt-too-late",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000018", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000018", "causation_id": "plan-0000000000000018", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "3087b0bc038781bc9443a4df787134d340ccedb95564e3d53e1119e50c6e6ecc", "at_us": 1900000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "wrong-receipt-id",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000019", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000019", "causation_id": "plan-0000000000000019", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "22222222222222222222222222222222", "client_request_id_sha256": "d96c11bf3deeff4a482fc7f2ca6e9f2f28d26d90f37fb7644cadec3cc6bb29eb", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "conflict", "http_status": null}
+    },
+    {
+      "id": "wrong-receipt-owner",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000001a", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000001a", "causation_id": "plan-000000000000001a", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "conflict", "http_status": null}
+    },
+    {
+      "id": "http-mismatch",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000001b", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000001b", "causation_id": "plan-000000000000001b", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "657297e3d963b8f0a2c7109fe5ecfedd4c1b457171032168b7f27b66c4aeb16a", "at_us": 1009000000, "http_status": 200}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "conflict", "http_status": null}
+    },
+    {
+      "id": "two-receipts",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000001c", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000001c", "causation_id": "plan-000000000000001c", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": null, "receipt_id": null}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "93ce9cdbd0193e8e1acd49f2293dd33879c913620e366b60abcc313792b90273", "at_us": 1009000000, "http_status": 503}, {"receipt_id": "22222222222222222222222222222222", "client_request_id_sha256": "93ce9cdbd0193e8e1acd49f2293dd33879c913620e366b60abcc313792b90273", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "ambiguous", "http_status": null}
+    },
+    {
+      "id": "terminal-without-http",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000001d", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000001d", "causation_id": "plan-000000000000001d", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "succeeded", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "client-failed-after-http",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000001e", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000001e", "causation_id": "plan-000000000000001e", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 200, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "2da5c7d3174f4e245673b2f8967c95115051f298ff071cf82ec78755b3684ca8", "at_us": 1009000000, "http_status": 200}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "matched", "http_status": 200}
+    },
+    {
+      "id": "same-instant",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-000000000000001f", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-000000000000001f", "causation_id": "plan-000000000000001f", "uri": "proc://example/advisory/model-b", "at_us": 1000000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "succeeded", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "receipt-before-plan",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000020", "uri": "proc://example/advisory/model-b", "at_us": 1000000001},
+      "results": [{"event_id": "result-0000000000000020", "causation_id": "plan-0000000000000020", "uri": "proc://example/advisory/model-b", "at_us": 1010000001, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "592239cf2a47c47515c979a6c72ab8b7adb00eb9e7d18d1ca9914e02a8ede797", "at_us": 1000000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "unverified", "http_status": null}
+    },
+    {
+      "id": "receipt-from-another-plan",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000021", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000021", "causation_id": "plan-0000000000000021", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "failed", "http_status": 503, "receipt_id": "11111111111111111111111111111111"}],
+      "gateway": [{"receipt_id": "22222222222222222222222222222222", "client_request_id_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee", "at_us": 1009000000, "http_status": 200}, {"receipt_id": "11111111111111111111111111111111", "client_request_id_sha256": "9517577f45c9d3ae4653b69759d0f1a3c80bd01424f78d13e3f7fa9c368f04ef", "at_us": 1009000000, "http_status": 503}],
+      "expected": {"coverage": "covered", "outcome": "failed", "transport": "matched", "http_status": 503}
+    },
+    {
+      "id": "result-on-a-retry",
+      "monitored": ["proc://example/advisory/model-a", "proc://example/advisory/model-b"],
+      "plan": {"event_id": "plan-0000000000000022", "uri": "proc://example/advisory/model-b", "at_us": 1000000000},
+      "results": [{"event_id": "result-0000000000000022", "causation_id": "plan-0000000000000022", "uri": "proc://example/advisory/model-b", "at_us": 1000000001, "status": "unknown", "http_status": null, "receipt_id": null}, {"event_id": "result-0000000000000022", "causation_id": "plan-0000000000000022", "uri": "proc://example/advisory/model-b", "at_us": 1010000000, "status": "succeeded", "http_status": null, "receipt_id": null}],
+      "gateway": [],
+      "expected": {"coverage": "covered", "outcome": "succeeded", "transport": "unverified", "http_status": null}
+    }
+  ]
+}
