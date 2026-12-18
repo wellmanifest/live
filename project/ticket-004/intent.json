@@ -1,0 +1,110 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "Verify monitoring coverage and receipt links for advisory model changes",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "tests/fixtures/observation-coverage.v1.json",
+    "tests/test_observation_coverage.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "placement": {
+    "home": "wellmanifest",
+    "runtimeOwner": "semcod",
+    "shape": "domain_pack",
+    "adopt": [
+      "wellmanifest/new-project",
+      "wellmanifest/docs",
+      "wellmanifest/logs",
+      "wellmanifest/uribus",
+      "wellmanifest/report",
+      "wellmanifest/policy-dsl",
+      "wellmanifest/planfile",
+      "wellmanifest/wellman"
+    ]
+  },
+  "delivery": {
+    "acceptedBaseSha": "dda0be613a9dfa3b5322d8f752cbfcdcd703546d",
+    "targetBranch": "main",
+    "outcome": "Provide synthetic conformance data for a monitor whose advisory producer changes model routes. Check coverage, terminal outcomes and independent gateway receipts separately.",
+    "nonGoals": [
+      "No raw observations, model calls, package release, monitor configuration or deployment.",
+      "The test data does not implement a monitor or authorize changes to an operational queue."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Pin a portable set of synthetic plans, outcomes and gateway observations with separate expected facts. Check the fixture with the existing offline pytest job and replay the rules against local evidence separately.",
+      "components": [
+        {
+          "name": "corpus",
+          "paths": [
+            "tests/fixtures/observation-coverage.v1.json"
+          ]
+        },
+        {
+          "name": "verification",
+          "paths": [
+            "tests/test_observation_coverage.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the synthetic coverage vectors and their conformance test together."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "Distinguish a missing route from a missing result. Include the old and new model routes, receipt delay, duplicate records and both edges of the observation window."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "python -m pytest -q"
+        ],
+        "evidence": "Check that a terminal failure is a result, that an unrelated receipt cannot certify a client request and that contradictory or ambiguous evidence stays visible."
+      },
+      {
+        "criterion": "AC-03",
+        "commands": [
+          "python -m pytest -q",
+          "./project/governance-check.sh",
+          "wellman check --json"
+        ],
+        "evidence": "Verify the synthetic corpus offline, run the Live checks and compare the vectors to the observed edge cases without publishing any operational inputs."
+      }
+    ]
+  }
+}
