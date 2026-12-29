@@ -1,0 +1,88 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-live",
+  "repository": "https://github.com/wellmanifest/live",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "live_canonical",
+      "name": "live_canonical",
+      "uri": "proc://wellmanifest-live/json/canonical/v1",
+      "desc": "Serialize a JSON-compatible value into canonical deterministic ASCII JSON bytes.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/check.py:canonical",
+      "tags": ["live", "canonical"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": {}
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "live_digest",
+      "name": "live_digest",
+      "uri": "proc://wellmanifest-live/json/digest/v1",
+      "desc": "Compute the canonical SHA-256 hex digest of a JSON-compatible value.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/check.py:digest",
+      "tags": ["live", "digest"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": {}
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    },
+    {
+      "id": "live_decode",
+      "name": "live_decode",
+      "uri": "proc://wellmanifest-live/json/decode/v1",
+      "desc": "Decode UTF-8 JSON bytes strictly while rejecting duplicate keys and non-finite values.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/check.py:decode",
+      "tags": ["live", "decode", "json"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["raw"],
+        "properties": {
+          "raw": {"type": "string"}
+        }
+      },
+      "outputSchema": {}
+    },
+    {
+      "id": "live_case_id",
+      "name": "live_case_id",
+      "uri": "proc://wellmanifest-live/case/id/v1",
+      "desc": "Derive the deterministic diagnostic case identifier from a signature and episode number.",
+      "effects": ["pure"],
+      "runtimeRef": "operations/check.py:case_id",
+      "tags": ["live", "case"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["signature", "episode"],
+        "properties": {
+          "signature": {"type": "string"},
+          "episode": {"type": "integer", "minimum": 1}
+        }
+      },
+      "outputSchema": {
+        "type": "string"
+      }
+    }
+  ]
+}
