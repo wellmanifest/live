@@ -61,7 +61,43 @@
           "raw": {"type": "string"}
         }
       },
-      "outputSchema": {}
+      "outputSchema": {
+        "anyOf": [
+          {"type": "null"},
+          {"type": "boolean"},
+          {"type": "integer"},
+          {"type": "string"},
+          {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {"type": "null"},
+                {"type": "boolean"},
+                {"type": "integer"},
+                {"type": "string"},
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": ["string", "integer", "boolean", "array", "object", "null"]
+                  }
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": ["string", "integer", "boolean", "null"]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "integer", "boolean", "array", "object", "null"]
+            }
+          }
+        ]
+      }
     },
     {
       "id": "live_case_id",
