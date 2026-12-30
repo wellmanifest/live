@@ -67,6 +67,50 @@ class LiveDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}))
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            self._assert_closed_schema(op["outputSchema"], f"{op['id']}.outputSchema")
+
+    def _assert_closed_schema(self, schema: object, path: str) -> None:
+        self.assertIsInstance(schema, dict, path)
+        assert isinstance(schema, dict)
+        self.assertTrue(schema, path)
+        if "const" in schema:
+            return
+        if "enum" in schema:
+            self.assertIsInstance(schema["enum"], list, path)
+            self.assertTrue(schema["enum"], path)
+            return
+        for kw in ("anyOf", "oneOf"):
+            if kw in schema:
+                self.assertIsInstance(schema[kw], list, path)
+                self.assertTrue(schema[kw], path)
+                for idx, branch in enumerate(schema[kw]):
+                    self._assert_closed_schema(branch, f"{path}.{kw}[{idx}]")
+                return
+        schema_type = schema.get("type")
+        if isinstance(schema_type, list):
+            self.assertTrue(schema_type, path)
+            self.assertTrue(all(isinstance(item, str) and item for item in schema_type), path)
+            return
+        self.assertIsInstance(schema_type, str, path)
+        if schema_type == "object":
+            additional = schema.get("additionalProperties")
+            self.assertNotIsInstance(additional, type(None), path)
+            self.assertIsNot(additional, True, path)
+            if "properties" in schema:
+                self.assertIs(additional, False, path)
+                for key, value in schema["properties"].items():
+                    self._assert_closed_schema(value, f"{path}.properties.{key}")
+            else:
+                self._assert_closed_schema(additional, f"{path}.additionalProperties")
+        elif schema_type == "array":
+            if "prefixItems" in schema:
+                self.assertIsInstance(schema["prefixItems"], list, path)
+                for idx, item in enumerate(schema["prefixItems"]):
+                    self._assert_closed_schema(item, f"{path}.prefixItems[{idx}]")
+            self.assertIn("items", schema, path)
+            self._assert_closed_schema(schema["items"], f"{path}.items")
+        else:
+            self.assertIn(schema_type, {"string", "integer", "number", "boolean", "null"}, path)
 
     def test_all_four_runtime_refs_resolve_match_signatures_and_invoke(self) -> None:
         if str(OPS_DIR) not in sys.path:
@@ -88,6 +132,11 @@ class LiveDockuriManifestTests(unittest.TestCase):
         self.assertEqual(resolved["live_canonical"]({"b": 2, "a": 1}), b'{"a":1,"b":2}')
         self.assertEqual(len(resolved["live_digest"]({"a": 1})), 64)
         self.assertEqual(resolved["live_decode"](b'{"ok":true}'), {"ok": True})
+        self.assertEqual(resolved["live_decode"](b'[1,true,null,"x"]'), [1, True, None, "x"])
+        self.assertEqual(resolved["live_decode"](b"42"), 42)
+        self.assertIs(resolved["live_decode"](b"false"), False)
+        self.assertEqual(resolved["live_decode"](b'"hi"'), "hi")
+        self.assertIsNone(resolved["live_decode"](b"null"))
         self.assertIsInstance(resolved["live_case_id"]("sig-01", 1), str)
 
 
